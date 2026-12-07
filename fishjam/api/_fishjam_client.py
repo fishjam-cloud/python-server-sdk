@@ -6,6 +6,7 @@ from http import HTTPStatus
 from io import BytesIO
 from pathlib import Path
 from typing import Any, Literal, cast
+from uuid import UUID
 
 from fishjam._fishjam_openapi_client.api.credentials import (
     validate_credentials as credentials_validate_credentials,
@@ -44,6 +45,18 @@ from fishjam._fishjam_openapi_client.api.rooms import (
 )
 from fishjam._fishjam_openapi_client.api.rooms import (
     subscribe_tracks as room_subscribe_tracks,
+)
+from fishjam._fishjam_openapi_client.api.signing_keys import (
+    create_signing_key as signing_key_create_signing_key,
+)
+from fishjam._fishjam_openapi_client.api.signing_keys import (
+    delete_signing_key as signing_key_delete_signing_key,
+)
+from fishjam._fishjam_openapi_client.api.signing_keys import (
+    get_signing_key as signing_key_get_signing_key,
+)
+from fishjam._fishjam_openapi_client.api.signing_keys import (
+    list_signing_keys as signing_key_list_signing_keys,
 )
 from fishjam._fishjam_openapi_client.api.streamers import (
     generate_streamer_token as streamer_generate_streamer_token,
@@ -86,6 +99,10 @@ from fishjam._fishjam_openapi_client.models import (
     RoomDetailsResponse,
     RoomsListingResponse,
     RoomType,
+    SigningKey,
+    SigningKeyConfig,
+    SigningKeyDetailsResponse,
+    SigningKeyListResponse,
     StreamerToken,
     SubscribeMode,
     SubscribeTracksBody,
@@ -719,6 +736,72 @@ class FishjamClient(Client):
             recording_id: The ID of the recording to delete.
         """
         self._request(recording_delete_recording, recording_id=recording_id)
+
+    def create_signing_key(self, name: str | None = None) -> SigningKey:
+        """Generates an RSA key pair for signing livestream viewer tokens.
+
+        Sign the tokens with `sign_viewer_token`. The private key is returned
+        only by this call, so store it securely.
+
+        Args:
+            name: An optional name of the signing key.
+
+        Returns:
+            SigningKey: The created signing key, including its private key.
+        """
+        resp = cast(
+            SigningKeyDetailsResponse,
+            self._request(
+                signing_key_create_signing_key,
+                body=SigningKeyConfig(name=UNSET if name is None else name),
+            ),
+        )
+
+        return resp.data
+
+    def get_signing_key(self, signing_key_id: str | UUID) -> SigningKey:
+        """Returns the signing key with the given id, with its public key.
+
+        Args:
+            signing_key_id: The ID of the signing key to retrieve.
+
+        Returns:
+            SigningKey: The signing key corresponding to the given ID.
+        """
+        resp = cast(
+            SigningKeyDetailsResponse,
+            self._request(
+                signing_key_get_signing_key, signing_key_id=str(signing_key_id)
+            ),
+        )
+
+        return resp.data
+
+    def get_all_signing_keys(self) -> list[SigningKey]:
+        """Returns a list of all signing keys.
+
+        Returns:
+            list[SigningKey]: A list of all signing keys.
+        """
+        resp = cast(
+            SigningKeyListResponse,
+            self._request(signing_key_list_signing_keys),
+        )
+
+        return resp.data
+
+    def delete_signing_key(self, signing_key_id: str | UUID) -> None:
+        """Deletes a signing key.
+
+        Viewers can no longer connect with tokens signed by it, while
+        connected viewers keep watching.
+
+        Args:
+            signing_key_id: The ID of the signing key to delete.
+        """
+        self._request(
+            signing_key_delete_signing_key, signing_key_id=str(signing_key_id)
+        )
 
     def subscribe_peer(self, room_id: str, peer_id: str, target_peer_id: str):
         """Subscribes a peer to all tracks of another peer.
