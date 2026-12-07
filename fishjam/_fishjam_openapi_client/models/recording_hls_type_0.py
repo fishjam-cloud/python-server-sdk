@@ -11,8 +11,9 @@ T = TypeVar("T", bound="RecordingHlsType0")
 
 @_attrs_define
 class RecordingHlsType0:
-    """HLS playlist of the recording, playable while it is still `active`. Null until the playlist reaches the delivery
-    bucket.
+    """HLS playlist of the recording, playable while it is still `active`. Linked as soon as the recording is created; the
+    playlist itself appears moments later, so the URL can briefly answer 404. Null for recordings created before
+    playlist links were introduced.
 
         Attributes:
             url (str): Public URL the playlist is served at
