@@ -36,6 +36,7 @@ from fishjam.api._composition_client import (
 from fishjam.api._fishjam_client import (
     AgentOptions,
     AgentOutputOptions,
+    CreatedPeer,
     FishjamClient,
     MoqAccess,
     Peer,
@@ -70,6 +71,7 @@ __all__ = [
     "AgentOutputOptions",
     "Room",
     "Peer",
+    "CreatedPeer",
     "Recording",
     "MoqAccess",
     "MissingFishjamIdError",

@@ -105,6 +105,36 @@ from fishjam.errors import (
 from fishjam.utils import get_livestream_whep_url, get_livestream_whip_url
 
 
+class CreatedPeer(tuple[Peer, str]):
+    """The result of `FishjamClient.create_peer`.
+
+    It unpacks like the `(peer, token)` tuple returned by earlier versions,
+    and additionally exposes `peer_websocket_url`.
+    """
+
+    peer_websocket_url: str | None
+    """WebSocket URL of the media server that hosts the peer's room.
+
+    Pass it to the client app together with the token, so it connects there
+    directly. None if the server did not return one.
+    """
+
+    def __new__(cls, peer: Peer, token: str, peer_websocket_url: str | None = None):
+        created = super().__new__(cls, (peer, token))
+        created.peer_websocket_url = peer_websocket_url
+        return created
+
+    @property
+    def peer(self) -> Peer:
+        """The created peer."""
+        return self[0]
+
+    @property
+    def token(self) -> str:
+        """The peer token needed to authenticate to Fishjam."""
+        return self[1]
+
+
 @dataclass
 class Room:
     """Description of the room state.
@@ -261,7 +291,7 @@ class FishjamClient(Client):
         self,
         room_id: str,
         options: PeerOptions | None = None,
-    ) -> tuple[Peer, str]:
+    ) -> CreatedPeer:
         """Creates a peer in the room.
 
         Args:
@@ -269,9 +299,10 @@ class FishjamClient(Client):
             options: Configuration options for the peer. Defaults to None.
 
         Returns:
-            A tuple containing:
-                - Peer: The created peer object.
-                - str: The peer token needed to authenticate to Fishjam.
+            CreatedPeer: Unpacks to `(peer, token)`, and exposes `peer`, `token`
+                and `peer_websocket_url`. Pass the token and `peer_websocket_url`
+                to the client app, so it connects directly to the media server
+                that hosts the room.
         """
         options = options or PeerOptions()
 
@@ -287,7 +318,11 @@ class FishjamClient(Client):
             self._request(room_add_peer, room_id=room_id, body=body),
         )
 
-        return (resp.data.peer, resp.data.token)
+        return CreatedPeer(
+            resp.data.peer,
+            resp.data.token,
+            _normalize_peer_websocket_url(resp.data.peer_websocket_url),
+        )
 
     def create_agent(self, room_id: str, options: AgentOptions | None = None):
         """Creates an agent in the room.
@@ -820,3 +855,20 @@ def _to_room(room) -> Room:
         if isinstance(composition_info, Unset)
         else composition_info,
     )
+
+
+def _normalize_peer_websocket_url(peer_websocket_url: str | Unset) -> str | None:
+    """Turns the peer websocket URL returned by the server into a ws(s):// URL.
+
+    The server may return it without a scheme (e.g. `host/socket/peer/websocket`).
+
+    Returns:
+        str | None: The ws(s):// URL, or None if the server did not return one.
+    """
+    if isinstance(peer_websocket_url, Unset) or not peer_websocket_url:
+        return None
+    if "://" not in peer_websocket_url:
+        peer_websocket_url = f"https://{peer_websocket_url}"
+    if peer_websocket_url.startswith("http"):
+        peer_websocket_url = "ws" + peer_websocket_url.removeprefix("http")
+    return peer_websocket_url
