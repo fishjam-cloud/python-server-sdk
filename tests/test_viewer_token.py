@@ -99,3 +99,17 @@ def test_accepts_a_uuid_signing_key_id(private_key):
     )
 
     assert header["kid"] == SIGNING_KEY_ID
+
+
+@pytest.mark.parametrize("viewer_id", ["", "a" * 129, "é" * 65])
+def test_rejects_a_viewer_id_outside_1_to_128_bytes(private_key, viewer_id):
+    with pytest.raises(ValueError):
+        sign_viewer_token(SIGNING_KEY_ID, private_key, ROOM_ID, viewer_id=viewer_id)
+
+
+def test_accepts_a_128_byte_viewer_id(private_key):
+    _header, claims = _decode(
+        sign_viewer_token(SIGNING_KEY_ID, private_key, ROOM_ID, viewer_id="a" * 128)
+    )
+
+    assert claims["jti"] == "a" * 128

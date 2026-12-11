@@ -10,6 +10,7 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
 _DAY_IN_SECONDS = 24 * 60 * 60
+_MAX_VIEWER_ID_BYTES = 128
 
 
 def _to_base64url(data: bytes) -> str:
@@ -49,8 +50,14 @@ def sign_viewer_token(
         str: The signed viewer token.
 
     Raises:
-        ValueError: If the private key isn't an RSA private key.
+        ValueError: If the viewer ID isn't from 1 to 128 bytes long, or the
+            private key isn't an RSA private key.
     """
+    if viewer_id is None:
+        viewer_id = str(uuid.uuid4())
+    elif not 1 <= len(viewer_id.encode()) <= _MAX_VIEWER_ID_BYTES:
+        raise ValueError("The viewer ID must be from 1 to 128 bytes long")
+
     issued_at = int(time.time())
     header = _encode({
         "alg": "RS256",
@@ -60,7 +67,7 @@ def sign_viewer_token(
     claims = _encode({
         "aud": "fishjam:viewer",
         "sub": room_id,
-        "jti": viewer_id or str(uuid.uuid4()),
+        "jti": viewer_id,
         "iat": issued_at,
         "exp": issued_at + expires_in,
     })
