@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.10"
 resolution-markers = [
     "python_full_version >= '3.14'",
@@ -500,7 +500,7 @@ name = "exceptiongroup"
 version = "1.3.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "typing-extensions", marker = "python_full_version < '3.11'" },
+    { name = "typing-extensions" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/50/79/66800aadf48771f6b62f7eb014e352e5d06856655206165d775e675a02c9/exceptiongroup-1.3.1.tar.gz", hash = "sha256:8b412432c6055b0b7d14c310000ae93352ed6754f70fa8f7c34141f91c4e3219", size = 30371, upload-time = "2025-11-21T23:01:54.787Z" }
 wheels = [
@@ -709,10 +709,12 @@ wheels = [
 name = "fishjam-server-sdk"
 version = "0.32.2"
 source = { editable = "." }
+default-groups = ["dev", "test"]
 dependencies = [
     { name = "aenum" },
     { name = "attrs" },
     { name = "betterproto" },
+    { name = "cryptography" },
     { name = "flask-cors" },
     { name = "httpx" },
     { name = "python-dateutil" },
@@ -750,6 +752,7 @@ requires-dist = [
     { name = "aenum", specifier = ">=3.1.15,<4" },
     { name = "attrs", specifier = ">=21.3.0" },
     { name = "betterproto", specifier = "==2.0.0b6" },
+    { name = "cryptography", specifier = ">=42.0.0" },
     { name = "flask-cors", specifier = ">=6.0.1,<7" },
     { name = "google-genai", marker = "extra == 'gemini'", specifier = ">=1.43.0" },
     { name = "httpx", specifier = ">=0.28.0,<0.29.0" },

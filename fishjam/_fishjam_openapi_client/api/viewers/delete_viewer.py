@@ -68,7 +68,8 @@ def sync_detailed(
 ) -> Response[Any | Error]:
     """Delete a viewer
 
-     Delete a viewer from a stream and revoke its token.
+     Disconnect a viewer from a stream. Deleting a viewer of a stream with legacy viewer tokens also
+    revokes its token. Viewer JWTs stay valid until they expire.
 
     Args:
         stream_id (str):
@@ -102,7 +103,8 @@ def sync(
 ) -> Any | Error | None:
     """Delete a viewer
 
-     Delete a viewer from a stream and revoke its token.
+     Disconnect a viewer from a stream. Deleting a viewer of a stream with legacy viewer tokens also
+    revokes its token. Viewer JWTs stay valid until they expire.
 
     Args:
         stream_id (str):
@@ -131,7 +133,8 @@ async def asyncio_detailed(
 ) -> Response[Any | Error]:
     """Delete a viewer
 
-     Delete a viewer from a stream and revoke its token.
+     Disconnect a viewer from a stream. Deleting a viewer of a stream with legacy viewer tokens also
+    revokes its token. Viewer JWTs stay valid until they expire.
 
     Args:
         stream_id (str):
@@ -163,7 +166,8 @@ async def asyncio(
 ) -> Any | Error | None:
     """Delete a viewer
 
-     Delete a viewer from a stream and revoke its token.
+     Disconnect a viewer from a stream. Deleting a viewer of a stream with legacy viewer tokens also
+    revokes its token. Viewer JWTs stay valid until they expire.
 
     Args:
         stream_id (str):
