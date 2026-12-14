@@ -50,13 +50,18 @@ def sign_viewer_token(
         str: The signed viewer token.
 
     Raises:
-        ValueError: If the viewer ID isn't from 1 to 128 bytes long, or the
-            private key isn't an RSA private key.
+        ValueError: If the viewer ID isn't from 1 to 128 bytes long, the
+            lifetime isn't a positive whole number of seconds, or the private
+            key isn't an RSA private key.
     """
     if viewer_id is None:
         viewer_id = str(uuid.uuid4())
     elif not 1 <= len(viewer_id.encode()) <= _MAX_VIEWER_ID_BYTES:
         raise ValueError("The viewer ID must be from 1 to 128 bytes long")
+    if not isinstance(expires_in, int) or expires_in <= 0:
+        raise ValueError(
+            "The token lifetime must be a positive whole number of seconds"
+        )
 
     issued_at = int(time.time())
     header = _encode({

@@ -113,3 +113,11 @@ def test_accepts_a_128_byte_viewer_id(private_key):
     )
 
     assert claims["jti"] == "a" * 128
+
+
+@pytest.mark.parametrize("expires_in", [0, -60, 1.5])
+def test_rejects_a_lifetime_that_is_not_a_positive_whole_number(
+    private_key, expires_in
+):
+    with pytest.raises(ValueError):
+        sign_viewer_token(SIGNING_KEY_ID, private_key, ROOM_ID, expires_in=expires_in)
