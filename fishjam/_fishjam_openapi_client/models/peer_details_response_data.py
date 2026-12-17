@@ -21,8 +21,8 @@ class PeerDetailsResponseData:
     Attributes:
         peer (Peer): Describes peer status
         token (str): Token for authorizing websocket connection Example: 5cdac726-57a3-4ecb-b1d5-72a3d62ec242.
-        peer_websocket_url (str | Unset): Websocket URL to which peer has to connect Example:
-            www.fishjam.org/socket/peer.
+        peer_websocket_url (str | Unset): Deprecated: use peer.connectUrl instead. Websocket URL to which peer has to
+            connect, without the scheme Example: fishjam.example.com/api/v1/ws/abc123/socket/peer/websocket.
     """
 
     peer: Peer
