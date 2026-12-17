@@ -9,6 +9,7 @@ from attrs import field as _attrs_field
 from ..models.peer_status import PeerStatus
 from ..models.peer_type import PeerType
 from ..models.subscribe_mode import SubscribeMode
+from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.peer_metadata import PeerMetadata
@@ -31,6 +32,9 @@ class Peer:
         subscriptions (Subscriptions): Describes peer's subscriptions in manual mode
         tracks (list[Track]): List of all peer's tracks
         type_ (PeerType): Peer type Example: webrtc.
+        connect_url (str | Unset): Full URL the peer connects to. Clients open it exactly as received, without changing
+            its path, query or scheme; the scheme names the transport. Absent for peers that don't connect themselves, such
+            as VAPI peers. Example: wss://fishjam.example.com/api/v1/ws/abc123/socket/peer/websocket.
     """
 
     id: str
@@ -40,6 +44,7 @@ class Peer:
     subscriptions: Subscriptions
     tracks: list[Track]
     type_: PeerType
+    connect_url: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -66,6 +71,8 @@ class Peer:
 
         type_ = self.type_.value
 
+        connect_url = self.connect_url
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({
@@ -77,6 +84,8 @@ class Peer:
             "tracks": tracks,
             "type": type_,
         })
+        if connect_url is not UNSET:
+            field_dict["connectUrl"] = connect_url
 
         return field_dict
 
@@ -119,6 +128,8 @@ class Peer:
 
         type_ = PeerType(d.pop("type"))
 
+        connect_url = d.pop("connectUrl", UNSET)
+
         peer = cls(
             id=id,
             metadata=metadata,
@@ -127,6 +138,7 @@ class Peer:
             subscriptions=subscriptions,
             tracks=tracks,
             type_=type_,
+            connect_url=connect_url,
         )
 
         peer.additional_properties = d
