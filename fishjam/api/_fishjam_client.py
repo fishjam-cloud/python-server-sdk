@@ -264,6 +264,10 @@ class FishjamClient(Client):
     ) -> tuple[Peer, str]:
         """Creates a peer in the room.
 
+        Pass the token to the client app together with `peer.connect_url`, the
+        full URL the peer connects to. The client opens it as is. It's unset on
+        servers that don't return it.
+
         Args:
             room_id: The ID of the room where the peer will be created.
             options: Configuration options for the peer. Defaults to None.
@@ -297,8 +301,9 @@ class FishjamClient(Client):
             options: Configuration options for the agent. Defaults to None.
 
         Returns:
-            Agent: The created agent instance initialized with peer ID, room ID, token,
-                and Fishjam URL.
+            Agent: The created agent instance initialized with peer ID, room ID and
+                token. It connects to the peer's `connect_url` as is. On servers
+                that don't return it, it connects as in earlier versions.
         """
         options = options or AgentOptions()
         body = PeerConfigAgent(
@@ -318,7 +323,13 @@ class FishjamClient(Client):
         )
 
         socket_base_url = self._peer_socket_base_url(resp.data.peer_websocket_url)
-        return Agent(resp.data.peer.id, room_id, resp.data.token, socket_base_url)
+        return Agent(
+            resp.data.peer.id,
+            room_id,
+            resp.data.token,
+            socket_base_url,
+            socket_url=resp.data.peer.connect_url or None,
+        )
 
     def _peer_socket_base_url(self, peer_websocket_url: str | Unset) -> str:
         if isinstance(peer_websocket_url, Unset) or not peer_websocket_url:
