@@ -707,7 +707,7 @@ wheels = [
 
 [[package]]
 name = "fishjam-server-sdk"
-version = "0.32.2"
+version = "0.32.3"
 source = { editable = "." }
 dependencies = [
     { name = "aenum" },
