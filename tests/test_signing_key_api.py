@@ -59,7 +59,7 @@ def test_get_and_list_return_the_signing_key_without_its_private_key(
         all_signing_keys = fishjam_client.get_all_signing_keys()
 
         assert signing_key.id == signing_key_id
-        assert not isinstance(signing_key.private_key, str)
+        assert signing_key.private_key is None
         assert any(key.id == signing_key_id for key in all_signing_keys)
     finally:
         fishjam_client.delete_signing_key(signing_key_id)

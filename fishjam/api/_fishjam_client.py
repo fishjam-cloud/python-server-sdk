@@ -2,6 +2,7 @@
 
 import warnings
 from dataclasses import dataclass, field
+from datetime import datetime
 from http import HTTPStatus
 from io import BytesIO
 from pathlib import Path
@@ -99,7 +100,7 @@ from fishjam._fishjam_openapi_client.models import (
     RoomDetailsResponse,
     RoomsListingResponse,
     RoomType,
-    SigningKey,
+    SigningKeyAlgorithm,
     SigningKeyConfig,
     SigningKeyDetailsResponse,
     SigningKeyListResponse,
@@ -142,6 +143,34 @@ class Room:
     """List of all peers"""
     composition_info: CompositionInfo | None = None
     """The composition the room's tracks are forwarded into"""
+
+
+@dataclass
+class SigningKey:
+    """RSA key pair that signs livestream viewer tokens.
+
+    Attributes:
+        algorithm: Signing algorithm.
+        created_at: When the key was created.
+        fishjam_managed: Whether Fishjam keeps the private key to issue viewer
+            tokens itself.
+        id: Signing key ID, sent as `kid` in the header of viewer tokens.
+        name: Name of the signing key.
+        public_key: Base64-encoded PEM public key.
+        tenant_id: ID of the tenant owning the signing key.
+        private_key: Base64-encoded PEM private key, present only on the key
+            returned by `FishjamClient.create_signing_key`. Hidden when the
+            signing key is printed.
+    """
+
+    algorithm: SigningKeyAlgorithm
+    created_at: datetime
+    fishjam_managed: bool
+    id: UUID
+    name: str | None
+    public_key: str
+    tenant_id: str
+    private_key: str | None = field(default=None, repr=False)
 
 
 @dataclass
@@ -757,7 +786,7 @@ class FishjamClient(Client):
             ),
         )
 
-        return resp.data
+        return _to_signing_key(resp.data)
 
     def get_signing_key(self, signing_key_id: str | UUID) -> SigningKey:
         """Returns the signing key with the given id, with its public key.
@@ -775,7 +804,7 @@ class FishjamClient(Client):
             ),
         )
 
-        return resp.data
+        return _to_signing_key(resp.data)
 
     def get_all_signing_keys(self) -> list[SigningKey]:
         """Returns a list of all signing keys.
@@ -788,7 +817,7 @@ class FishjamClient(Client):
             self._request(signing_key_list_signing_keys),
         )
 
-        return resp.data
+        return [_to_signing_key(key) for key in resp.data]
 
     def delete_signing_key(self, signing_key_id: str | UUID) -> None:
         """Deletes a signing key.
@@ -902,4 +931,17 @@ def _to_room(room) -> Room:
         composition_info=None
         if isinstance(composition_info, Unset)
         else composition_info,
+    )
+
+
+def _to_signing_key(key) -> SigningKey:
+    return SigningKey(
+        algorithm=key.algorithm,
+        created_at=key.created_at,
+        fishjam_managed=key.fishjam_managed,
+        id=key.id,
+        name=key.name,
+        public_key=key.public_key,
+        tenant_id=key.tenant_id,
+        private_key=None if isinstance(key.private_key, Unset) else key.private_key,
     )
