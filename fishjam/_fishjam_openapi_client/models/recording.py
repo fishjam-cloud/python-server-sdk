@@ -27,8 +27,9 @@ class Recording:
     Attributes:
         files (list[RecordingFile]): Media files of the recording, in playback order. Empty until the recording is
             `available`.
-        hls (None | RecordingHlsType0): HLS playlist of the recording, playable while it is still `active`. Null until
-            the playlist reaches the delivery bucket.
+        hls (None | RecordingHlsType0): HLS playlist of the recording, playable while it is still `active`. Linked as
+            soon as the recording is created; the playlist itself appears moments later, so the URL can briefly answer 404.
+            Null for recordings created before playlist links were introduced.
         id (str): Assigned recording id
         source (CompositionSource | TemplateSource): The source for the recording
         status (RecordingStatus): Lifecycle status of a recording

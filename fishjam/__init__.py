@@ -20,6 +20,7 @@ from fishjam import (
     version,
 )
 from fishjam._fishjam_openapi_client.models import PeerMetadata
+from fishjam._viewer_token import sign_viewer_token
 
 # API
 from fishjam._webhook_notifier import (
@@ -44,6 +45,7 @@ from fishjam.api._fishjam_client import (
     Recording,
     Room,
     RoomOptions,
+    SigningKey,
 )
 from fishjam.errors import (
     InvalidFishjamCredentialsError,
@@ -62,6 +64,7 @@ __all__ = [
     "decode_server_notifications",
     "receive_binary",
     "verify_webhook_signature",
+    "sign_viewer_token",
     "PeerMetadata",
     "PeerOptions",
     "PeerOptionsVapi",
@@ -71,6 +74,7 @@ __all__ = [
     "Room",
     "Peer",
     "Recording",
+    "SigningKey",
     "MoqAccess",
     "MissingFishjamIdError",
     "InvalidFishjamCredentialsError",
