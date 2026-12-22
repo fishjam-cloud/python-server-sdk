@@ -188,7 +188,15 @@ class Agent:
         room_id: The ID of the room the agent is connecting to.
     """
 
-    def __init__(self, id: str, room_id: str, token: str, fishjam_url: str):
+    def __init__(
+        self,
+        id: str,
+        room_id: str,
+        token: str,
+        fishjam_url: str,
+        *,
+        socket_url: str | None = None,
+    ):
         """Creates an Agent instance.
 
         This constructor should not be called directly.
@@ -199,12 +207,16 @@ class Agent:
             room_id: The ID of the room the agent will join.
             token: The authentication token for the agent.
             fishjam_url: The URL of the Fishjam instance.
+            socket_url: The full URL the agent connects to, used as is.
+                Defaults to the agent socket of `fishjam_url`.
         """
         self.id = id
         self.room_id = room_id
 
         self._fishjam_url = fishjam_url
-        self._socket_url = f"{fishjam_url}/socket/agent/websocket".replace("http", "ws")
+        self._socket_url = socket_url or (
+            f"{fishjam_url}/socket/agent/websocket".replace("http", "ws")
+        )
         self._token = token
 
     @asynccontextmanager
